@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEWSAREA</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --ink: #17212b;
+      --paper: #f7f5ef;
+      --white: #ffffff;
+      --line: #d7d1c5;
+      --red: #9f2f2f;
+      --blue: #1f5d8f;
+      --green: #2f6f5e;
+      --violet: #55456f;
+      --muted: #68727d;
+      --shadow: 0 18px 45px rgba(24, 33, 43, 0.12);
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(247, 245, 239, 0.96), rgba(247, 245, 239, 0.96)),
+        repeating-linear-gradient(90deg, #ece7dc 0 1px, transparent 1px 32px);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(247, 245, 239, 0.95);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+    }
+
+    nav {
+      max-width: 1200px;
+      margin: auto;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      flex: 0 0 54px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--white);
+      box-shadow: 5px 5px 0 var(--red);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo::before {
+      content: "";
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--blue);
+      transform: rotate(45deg);
+    }
+
+    .logo span {
+      position: relative;
+      z-index: 1;
+      font-family: Arial, sans-serif;
+      font-weight: 900;
+      font-size: 17px;
+      background: var(--white);
+      padding: 1px 4px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1;
+      font-family: Arial, sans-serif;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-weight: 700;
+      margin-top: 5px;
+      margin-left: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 114%;
+    }
+
+    .tabs button {
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--ink);
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font: 800 13px Arial, sans-serif;
+      text-transform: uppercase;
+    }
+
+    .tabs button:hover,
+    .tabs button.active {
+      color: var(--white);
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .wrap {
+      width: min(1200px, calc(100% - 32px));
+      margin: auto;
+      padding: 34px 0;
+    }
+
+    .home-hero {
+      min-height: calc(100vh - 84px);
+      display: grid;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(115deg, rgba(247, 245, 239, 0.98) 0 46%, rgba(247, 245, 239, 0.7) 46% 100%),
+        url("https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1600&q=80") center/cover;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: end;
+    }
+
+        .tag {
+      display: inline-block;
+      color: #000000;
+      background: rgba(25, 26, 26, 0.08);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      background: var(--white);
+      font: 900 12px Arial, sans-serif;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      font-size: clamp(52px, 10vw, 122px);
+      line-height: 0.9;
+    }
+
+    .hero-copy {
+      max-width: 660px;
+      font-size: 20px;
+      line-height: 1.55;
+      color: #2d3a45;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .masthead-lines {
+      display: grid;
+      gap: 12px;
+      font-family: Arial, sans-serif;
+      font-weight: 800;
+    }
+
+    .masthead-lines div {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .masthead-lines div:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 18px;
+      border-bottom: 3px double var(--ink);
+      padding-bottom: 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      font-size: clamp(28px, 5vw, 46px);
+    }
+
+    .section-title p {
+      margin: 0;
+      color: var(--muted);
+      font: 700 14px Arial, sans-serif;
+    }
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .story {
+      min-height: 172px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 15px;
+      display: grid;
+      align-content: space-between;
+      gap: 14px;
+      box-shadow: 0 7px 20px rgba(24, 33, 43, 0.06);
+    }
+
+    .story strong {
+      font-size: 18px;
+      line-height: 1.22;
+    }
+
+    .story span {
+      color: var(--muted);
+      font: 700 12px Arial, sans-serif;
+      text-transform: uppercase;
+    }
+
+    .story.sports { border-top: 5px solid var(--green); }
+    .story.student { border-top: 5px solid var(--blue); }
+    .story.breaking { border-top: 5px solid var(--red); }
+    .story.weather { border-top: 5px solid var(--violet); }
+    .story.politics { border-top: 5px solid #6f5f4e; }
+
+    .update-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+      color: var(--muted);
+      font: 800 13px Arial, sans-serif;
+      text-transform: uppercase;
+    }
+
+    .pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      display: inline-block;
+      margin-right: 8px;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+
+    .weather-top {
+      grid-column: span 2;
+      min-height: 210px;
+      background:
+        linear-gradient(135deg, rgba(31, 93, 143, 0.94), rgba(47, 111, 94, 0.9)),
+        url("https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?auto=format&fit=crop&w=1200&q=80") center/cover;
+      color: var(--white);
+      border-color: transparent;
+    }
+
+    .weather-top span {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .temp {
+      font: 900 58px Arial, sans-serif;
+      line-height: 1;
+    }
+
+    .politics-note {
+      max-width: 760px;
+      color: #3a3430;
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 22px 18px;
+      color: var(--muted);
+      text-align: center;
+      font: 700 13px Arial, sans-serif;
+    }
+
+    @media (max-width: 980px) {
+      nav,
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tabs {
+        justify-content: flex-start;
+      }
+
+      .news-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .news-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .weather-top {
+        grid-column: span 1;
+      }
+
+      .tabs button {
+        flex: 1 1 130px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <nav>
+      <div class="brand">
+        <div class="logo" aria-label="NEWSAREA logo"><span>NA</span></div>
+        <div>
+          <h1>NEWSAREA</h1>
+          <small>Classic news for young readers</small>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="active" type="button" onclick="openTab('home', this)">Home</button>
+        <button type="button" onclick="openTab('sports', this)">Sports News</button>
+        <button type="button" onclick="openTab('students', this)">Student News</button>
+        <button type="button" onclick="openTab('breaking', this)">Breaking News</button>
+        <button type="button" onclick="openTab('weather', this)">Weather Report</button>
+        <button type="button" onclick="openTab('politics', this)">Tiny Politics</button>
+        <button type="button" onclick="openTab('privacy policy', this)">Privacy Policy</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="page active">
+      <div class="home-hero">
+        <div class="wrap hero-grid">
+          <div>
+            <div class="kicker">One page. Many updates.</div>
+            <h2 class="hero-title">NEWSAREA</h2>
+            <p class="hero-copy">
+              NEWSAREA is a child-friendly news website made for quick reading, clear facts, and calm updates.
+              It brings sports, student life, breaking news, weather, and a tiny amount of simple politics into
+              one modern tabbed page.
+          </div>
+
+          <div class="panel">
+            <div class="masthead-lines">
+              <div>Sports headlines refresh automatically.</div>
+              <div>Student stories are written in a school-friendly style.</div>
+              <div>Breaking news stays short, clear, and careful.</div>
+              <div>Weather reports include simple daily guidance.</div>
+              <button class="masthead-lines" href="" target="_blank" onclick="alert('Click on OK to go to Ahilan Pal\'s newsletter!')" style="cursor: pointer;" style="font-style: bold; text-decoration: none; border: none;" > 
+            CLICK TO GO TO MY NEWSLETTER</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sports" class="page">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>Sports News</h2>
+          <p><span class="pulse"></span>Auto reloads every 8 seconds</p>
+        </div>
+        <div class="update-row">
+          <span id="sportsStamp">Loading sports desk</span>
+          <span>20 stories</span>
+        </div>
+        <div id="sportsGrid" class="news-grid"></div>
+      </div>
+    </section>
+
+    <section id="students" class="page">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>Student News</h2>
+          <p><span class="pulse"></span>Auto reloads every 8 seconds</p>
+        </div>
+        <div class="update-row">
+          <span id="studentsStamp">Loading student desk</span>
+          <span>20 stories</span>
+        </div>
+        <div id="studentsGrid" class="news-grid"></div>
+      </div>
+    </section>
+
+    <section id="breaking" class="page">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>Breaking News</h2>
+          <p><span class="pulse"></span>Auto reloads every 8 seconds</p>
+        </div>
+        <div class="update-row">
+          <span id="breakingStamp">Loading breaking desk</span>
+          <span>20 stories</span>
+        </div>
+        <div id="breakingGrid" class="news-grid"></div>
+      </div>
+    </section>
+
+    <section id="weather" class="page">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>Weather Report</h2>
+          <p><span class="pulse"></span>Auto reloads every 8 seconds</p>
+        </div>
+        <div class="update-row">
+          <span id="weatherStamp">Loading weather desk</span>
+          <span>20 reports</span>
+        </div>
+        <div id="weatherGrid" class="news-grid"></div>
+      </div>
+    </section>
+
+    <section id="politics" class="page">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>Tiny Politics</h2>
+          <p>Very less politics</p>
+        </div>
+
+        <p class="politics-note">
+          This section keeps politics simple for children: know the rules, respect people, vote when you are old
+          enough, and remember that good citizens listen before they argue.
+        </p>
+
+        <div class="news-grid">
+          <article class="story politics">
+            <strong>Local leaders discuss cleaner parks for families and students.</strong>
+            <span>Community note</span>
+          </article>
+
+          <article class="story politics">
+            <strong>Children are encouraged to learn basic civic duties at school.</strong>
+            <span>Learning note</span>
+          </article>
+
+          <article class="story politics">
+            <strong>Public meetings remind everyone to speak politely and listen carefully.</strong>
+            <span>Kindness note</span>
+          </article>
+
+          <article class="story politics">
+            <strong>New classroom activity explains how rules help people share spaces.</strong>
+            <span>School note</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy policy" class="page">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>Privacy Policy</h2>
+        </div>
+
+        <p>
+          NEWSAREA respects the privacy of its readers. We do not collect personal information, track user behavior,
+          or use cookies. Our website is designed to provide a safe and enjoyable reading experience for children
+          and families without compromising their privacy.
+        </p>
+      </div>
+  </main>
+
+  <footer>NEWSAREA - Classic and Modern</footer>
+
+  <script>
+    const newsData = {
+      sports: [
+        "School football team wins after a calm final-minute goal.",
+        "Young cricketers practice teamwork before the weekend match.",
+        "Swimming club celebrates new personal best times.",
+        "Basketball players learn passing drills from senior coaches.",
+        "Table tennis tournament opens with friendly first rounds.",
+        "Athletics day prepares students for sprint and relay events.",
+        "Chess team studies quiet focus before inter-school contest.",
+        "Badminton pair wins doubles match with steady defense.",
+        "Girls' volleyball team starts practice for city competition.",
+        "Junior runners learn warm-up safety before morning training.",
+        "School sports board announces fair-play awards.",
+        "Tennis learners practice serves on a cloudy afternoon.",
+        "Martial arts class teaches discipline and balance.",
+        "Hockey players train with short passes and quick turns.",
+        "Cycling group reminds riders to wear helmets.",
+        "Skating club prepares a new routine for sports day.",
+        "Cricket captain praises fielders for smart saves.",
+        "Football coach asks players to hydrate before practice.",
+        "Yoga session helps athletes stretch after games.",
+        "Sports quiz team reviews famous records and champions.",
+        "Morning fitness club adds a new skipping challenge.",
+        "Inter-house scoreboard stays close after three events.",
+        "Goalkeepers practice safe dives with padded mats.",
+        "Students cheer loudly during a friendly basketball final."
+      ],
+
+      students: [
+        "Science club prepares a simple experiment display.",
+        "Library adds new adventure books for young readers.",
+        "Students create posters about kindness and respect.",
+        "Math circle solves puzzles using teamwork.",
+        "Art class explores classic newspaper illustration styles.",
+        "School choir rehearses a song for assembly.",
+        "Computer lab introduces safer internet habits.",
+        "Debate group practices speaking with patience.",
+        "Gardening club waters new classroom plants.",
+        "Students plan a clean-desk week before exams.",
+        "Reading challenge reaches its first milestone.",
+        "History class builds a timeline wall.",
+        "Young writers share short stories with classmates.",
+        "Peer helpers welcome new students to campus.",
+        "Music room adds practice slots during lunch break.",
+        "Robotics team tests a small sensor project.",
+        "Language club learns new words through games.",
+        "Exam tips session focuses on sleep and planning.",
+        "Class monitors organize a lost-and-found corner.",
+        "Students design bookmarks for the library.",
+        "Geography group studies maps and weather symbols.",
+        "Drama club prepares a short classroom play.",
+        "Teachers remind students to label notebooks clearly.",
+        "Eco club starts a reusable-bottle reminder drive."
+      ],
+
+      breaking: [
+        "Breaking: School assembly timing updated for tomorrow morning.",
+        "Breaking: City traffic advisory asks students to leave early.",
+        "Breaking: Library reading list has been refreshed today.",
+        "Breaking: New safety posters added near staircases.",
+        "Breaking: Sports ground opens after maintenance check.",
+        "Breaking: Science fair registration closes this week.",
+        "Breaking: Weather desk expects clouds later today.",
+        "Breaking: Inter-school quiz dates announced by organizers.",
+        "Breaking: Lost-and-found desk receives new items.",
+        "Breaking: Art exhibition entries are now being arranged.",
+        "Breaking: Computer room schedule changes for senior classes.",
+        "Breaking: Morning bus routes may run slower after rain.",
+        "Breaking: Class photo day reminder shared with students.",
+        "Breaking: Debate club meeting moved to activity room.",
+        "Breaking: Clean campus drive begins after lunch.",
+        "Breaking: Canteen adds a healthier snack option.",
+        "Breaking: Exam seating plan will be displayed soon.",
+        "Breaking: Music practice room gets a new timetable.",
+        "Breaking: Parent notice asks for updated contact details.",
+        "Breaking: House captains prepare for upcoming announcements.",
+        "Breaking: School magazine team asks for student articles.",
+        "Breaking: Corridor display board gets new news clippings.",
+        "Breaking: First-aid team reminds students to report injuries.",
+        "Breaking: Club registrations reopen for one extra day."
+      ],
+
+      weather: [
+        "Kolkata morning starts warm with light clouds.",
+        "Carry water bottles during outdoor practice.",
+        "Afternoon may feel humid, so take shade breaks.",
+        "A gentle breeze is expected near evening.",
+        "Cloud cover can make the day feel cooler.",
+        "Keep notebooks safe if sudden rain arrives.",
+        "Sports teams should check the ground before play.",
+        "UV levels may rise around noon.",
+        "Indoor activities are best during heavy humidity.",
+        "Evening air may become more comfortable.",
+        "Light rain chance remains possible in some areas.",
+        "Classrooms should keep windows open when safe.",
+        "Morning walkers may enjoy mild conditions.",
+        "Umbrellas are useful during cloudy travel.",
+        "Drink water before and after games.",
+        "Weather desk advises careful travel after rain.",
+        "Warm air continues through the school day.",
+        "Cloudy sky may return after lunch.",
+        "Outdoor assembly should stay short in heat.",
+        "Students should avoid running on wet floors.",
+        "Rain clouds may pass without a long shower.",
+        "Late afternoon wind can cool the playground.",
+        "Keep raincoats ready during monsoon weeks.",
+        "Teachers may shift outdoor plans if rain grows."
+      ]
+    };
+
+    let reloadCount = {
+      sports: 0,
+      students: 0,
+      breaking: 0,
+      weather: 0
+    };
+
+    function openTab(id, button) {
+      document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+      document.querySelectorAll(".tabs button").forEach(tab => tab.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      button.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function rotateStories(section) {
+      const stories = newsData[section];
+      const start = reloadCount[section] % stories.length;
+      const rotated = [...stories.slice(start), ...stories.slice(0, start)];
+      reloadCount[section] += 1;
+      return rotated.slice(0, 20);
+    }
+
+    function renderSection(section) {
+      const grid = document.getElementById(`${section}Grid`);
+      const stamp = document.getElementById(`${section}Stamp`);
+      const stories = rotateStories(section);
+      const now = new Date();
+
+      grid.innerHTML = "";
+
+      stories.forEach((headline, index) => {
+        const article = document.createElement("article");
+        article.className = `story ${section === "students" ? "student" : section}`;
+
+        if (section === "weather" && index === 0) {
+          article.classList.add("weather-top");
+          article.innerHTML = `
+            <div>
+              <span>Current child-friendly weather brief</span>
+              <div class="temp">${28 + (reloadCount.weather % 5)}&deg;C</div>
+            </div>
+            <strong>${headline}</strong>
+          `;
+        } else {
+          article.innerHTML = `
+            <strong>${headline}</strong>
+            <span>${section} update ${index + 1}</span>
+          `;
+        }
+
+        grid.appendChild(article);
+      });
+
+      stamp.textContent = `Last refreshed at ${now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      })}`;
+    }
+
+    function refreshAllNews() {
+      renderSection("sports");
+      renderSection("students");
+      renderSection("breaking");
+      renderSection("weather");
+    }
+
+    refreshAllNews();
+    setInterval(refreshAllNews, 8000);
+  </script>
+</body>
+</html>
